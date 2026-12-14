@@ -54,6 +54,7 @@ jobs:
             done
             test -s music.mp3
             ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 music.mp3
+            mkdir -p audio
             python3 tools/audio.py audio/bed.wav music.mp3
             ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 audio/bed.wav
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
