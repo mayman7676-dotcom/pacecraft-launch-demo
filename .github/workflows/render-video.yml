@@ -36,10 +36,27 @@ jobs:
 
       - name: Build the audio bed (licensed music + synthesised sound design)
         run: |
-          sudo apt-get install -y python3-numpy ffmpeg >/dev/null
-          curl -fsSL "https://prod-1.storage.jamendo.com/?trackid=1370911&format=mp32" -o music.mp3
-          python3 tools/audio.py audio/bed.wav music.mp3
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 audio/bed.wav
+          set -o pipefail
+          {
+            sudo apt-get install -y python3-numpy ffmpeg 2>&1 | tail -2
+            python3 -c "import numpy; print('numpy', numpy.__version__)"
+            ffmpeg -version 2>&1 | head -1
+            UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+            for fmt in mp32 mp31 ogg; do
+              if curl -fsSL -A "$UA" -e "https://www.jamendo.com/" \
+                   -o "music.$fmt" "https://prod-1.storage.jamendo.com/?trackid=1370911&format=$fmt"; then
+                echo "downloaded music.$fmt"; ls -l "music.$fmt"
+                cp "music.$fmt" music.mp3
+                break
+              else
+                echo "failed format $fmt"
+              fi
+            done
+            test -s music.mp3
+            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 music.mp3
+            python3 tools/audio.py audio/bed.wav music.mp3
+            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 audio/bed.wav
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Render three cuts and mux the audio bed
         run: |
