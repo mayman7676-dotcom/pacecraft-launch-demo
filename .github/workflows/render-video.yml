@@ -58,10 +58,10 @@ jobs:
           retention-days: 7
 
       - name: Publish master to a release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag: v1.0.0
-          name: Pacecraft launch demo - master render
-          files: out/pacecraft-launch.mp4
+        run: |
+          gh release create v1.0.0 out/pacecraft-launch.mp4 \
+            --title "Pacecraft launch demo - master render" \
+            --notes "30s SaaS launch video built in code with Remotion (launch-motion skill demo). 1920x1080, 60fps, H.264." \
+            || gh release upload v1.0.0 out/pacecraft-launch.mp4 --clobber
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
