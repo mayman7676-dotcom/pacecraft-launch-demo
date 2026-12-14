@@ -11,8 +11,10 @@ DUR = 30.0
 N = int(SR * DUR)
 FPS = 60
 
-MUSIC = '/home/sandbox/audio/t1370911.mp3'
-MUSIC_OFFSET = 0.247      # first kick of the track = bar 1 of the video
+# usage: python3 tools/audio.py out.wav music.mp3 [offset_seconds]
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'bed.wav'
+MUSIC = sys.argv[2] if len(sys.argv) > 2 else 'music.mp3'
+MUSIC_OFFSET = float(sys.argv[3]) if len(sys.argv) > 3 else 0.247   # first kick = bar 1 of the video
 
 def frame(f):             # frame number -> sample index
     return int(round(f / FPS * SR))
@@ -216,7 +218,7 @@ if peak > 0.95:
     mix = mix / peak * 0.95
 
 out = (mix * 32767).astype(np.int16)
-with wave.open(sys.argv[1] if len(sys.argv) > 1 else 'bed.wav', 'wb') as w:
+with wave.open(OUT, 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes(out.tobytes())
 print('wrote bed', out.shape, 'peak', float(np.max(np.abs(mix))))
