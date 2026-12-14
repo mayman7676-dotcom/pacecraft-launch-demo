@@ -10,10 +10,10 @@ export const SceneLogo: React.FC = () => {
   const { duration } = SCENES.logo;
   const scale = interpolate(frame, [0, duration], [1, 1.04], { ...CLAMP, easing: easeOut });
   const glow = interpolate(frame, [0, 120, duration], [0.35, 0.7, 0.5], { ...CLAMP, easing: easeInOut });
-  const mark = useSpring(2, { damping: 15, mass: 0.8, stiffness: 90 });
+  const mark = useSpring(-14, { damping: 15, mass: 0.8, stiffness: 90 });
   const tagline = useSpring(96, { damping: 16, mass: 0.7, stiffness: 120 });
   const cta = useSpring(140, { damping: 14, mass: 0.8, stiffness: 130 });
-  const markProgress = interpolate(frame, [2, 48], [0, 1], { ...CLAMP, easing: easeOut });
+  const markProgress = interpolate(frame, [-14, 34], [0, 1], { ...CLAMP, easing: easeOut });
 
   return (
     <AbsoluteFill style={{ background: COLORS.ink }}>
