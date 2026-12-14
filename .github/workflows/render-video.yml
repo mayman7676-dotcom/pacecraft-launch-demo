@@ -2,8 +2,6 @@ name: render
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: write
@@ -11,7 +9,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -34,34 +32,42 @@ jobs:
       - name: Install Remotion browser
         run: npx remotion browser ensure
 
-      - name: Render master
+      - name: Render three cuts and mux the audio bed
         run: |
           START=$(date +%s)
-          npx remotion render index.ts PacecraftLaunch out/pacecraft-launch.mp4 \
-            --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4
+          for pair in "PacecraftLaunch:landscape" "PacecraftVertical:vertical" "PacecraftSquare:square"; do
+            id="${pair%%:*}"; out="${pair##*:}"
+            npx remotion render index.ts "$id" "out/${out}-raw.mp4" \
+              --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4
+            ffmpeg -v error -y -i "out/${out}-raw.mp4" -i audio/bed.flac \
+              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k \
+              -movflags +faststart -shortest "out/pacecraft-${out}.mp4"
+            rm "out/${out}-raw.mp4"
+          done
           END=$(date +%s)
           echo "render_seconds=$((END-START))" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Probe output
         run: |
           ls -lh out/
-          ffprobe -v error -select_streams v:0 \
-            -show_entries stream=width,height,r_frame_rate,bit_rate,nb_frames \
-            -show_entries format=duration,size,bit_rate \
-            -of default=noprint_wrappers=1 out/pacecraft-launch.mp4 | tee probe.txt
+          for f in out/pacecraft-*.mp4; do
+            echo "== $f"
+            ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate,nb_frames \
+              -show_entries format=duration,size,bit_rate -of default=noprint_wrappers=1 "$f" | tee -a probe.txt
+          done
           cat probe.txt >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: pacecraft-launch-master
-          path: out/pacecraft-launch.mp4
+          name: pacecraft-masters
+          path: out/pacecraft-*.mp4
           retention-days: 7
 
-      - name: Publish master to a release
+      - name: Publish masters to a release
         run: |
-          gh release create v1.0.0 out/pacecraft-launch.mp4 \
-            --title "Pacecraft launch demo - master render" \
-            --notes "30s SaaS launch video built in code with Remotion (launch-motion skill demo). 1920x1080, 60fps, H.264." \
-            || gh release upload v1.0.0 out/pacecraft-launch.mp4 --clobber
+          gh release create v1.1.0 out/pacecraft-*.mp4 \
+            --title "Pacecraft launch demo v1.1 - 16:9, 9:16, 1:1 with sound" \
+            --notes "30s SaaS launch video built in code with Remotion (launch-motion skill demo). Music: Future Talk Knocks by Indytronics, CC BY 3.0." \
+            || gh release upload v1.1.0 out/pacecraft-*.mp4 --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
