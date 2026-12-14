@@ -32,7 +32,7 @@ const ACCENTS = [COLORS.mint, COLORS.amber, COLORS.blue, COLORS.pink];
 
 const PileCard: React.FC<{ index: number; label: string }> = ({ index, label }) => {
   const c = PILE[index];
-  const p = useSpring(10 + index * 4, { damping: 14, mass: 0.75, stiffness: 120 });
+  const p = useSpring(-18 + index * 4, { damping: 14, mass: 0.75, stiffness: 120 });
   const drift = useDrift(2.5, 300 + index * 20);
   return (
     <div
@@ -247,7 +247,7 @@ export const SceneProblem: React.FC = () => {
       <Grid />
       <Camera scale={scale} x={pan + pan2} y={0}>
         <AbsoluteFill>
-          <Window x={140} y={230} w={500} h={500} title="CRM · Leads" start={4}>
+          <Window x={140} y={230} w={500} h={500} title="CRM · Leads" start={-14}>
             <div style={{ position: 'absolute', left: 0, right: 0, top: 64, color: COLORS.muted, fontSize: 13, letterSpacing: '0.14em', fontWeight: 600, padding: '0 24px' }}>
               RECENT LEADS
             </div>
@@ -259,7 +259,7 @@ export const SceneProblem: React.FC = () => {
             ))}
           </Window>
 
-          <Window x={710} y={230} w={500} h={500} title="Q3 pipeline.xlsx" start={10}>
+          <Window x={710} y={230} w={500} h={500} title="Q3 pipeline.xlsx" start={-8}>
             <div style={{ position: 'absolute', left: 12, right: 12, top: 64, height: 40, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', alignItems: 'center', padding: '0 12px', color: COLORS.muted, fontSize: 13, letterSpacing: '0.1em', fontWeight: 700, borderBottom: `1px solid ${COLORS.line}` }}>
               <span>A · NAME</span>
               <span>B · STAGE</span>
@@ -274,7 +274,7 @@ export const SceneProblem: React.FC = () => {
             ))}
           </Window>
 
-          <Window x={1280} y={230} w={500} h={500} title="Inbox · 14 unread" start={16}>
+          <Window x={1280} y={230} w={500} h={500} title="Inbox · 14 unread" start={-2}>
             <div style={{ position: 'absolute', left: 0, right: 0, top: 64, color: COLORS.muted, fontSize: 13, letterSpacing: '0.14em', fontWeight: 600, padding: '0 24px' }}>
               TODAY
             </div>
