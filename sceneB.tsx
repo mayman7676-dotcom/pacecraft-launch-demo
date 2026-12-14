@@ -298,7 +298,7 @@ export const SceneProduct: React.FC = () => {
       <Camera scale={scale} x={tx} y={ty}>
         <AbsoluteFill>
           <Dashboard
-            enter={useSpring(0)}
+            enter={useSpring(-16)}
             typed={typed}
             runPress={press}
             cardStarts={cardStarts}
