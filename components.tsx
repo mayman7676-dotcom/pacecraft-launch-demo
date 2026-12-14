@@ -212,3 +212,35 @@ export const Pill: React.FC<{ children: React.ReactNode; style?: React.CSSProper
 export const Dot: React.FC<{ color: string; size?: number }> = ({ color, size = 10 }) => (
   <div style={{ width: size, height: size, borderRadius: size, background: color, flexShrink: 0 }} />
 );
+
+/** Renders fixed-size artwork at a uniform scale, anchored top-left. */
+export const ScaleBox: React.FC<{ k: number; children: React.ReactNode; style?: React.CSSProperties }> = ({
+  k,
+  children,
+  style,
+}) => (
+  <div style={{ transform: `scale(${k})`, transformOrigin: 'top left', ...style }}>{children}</div>
+);
+
+export const Chip: React.FC<{ x: number; y: number; label: string; start: number }> = ({ x, y, label, start }) => {
+  const p = useSpring(start, { damping: 14, stiffness: 160 });
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        padding: '7px 14px',
+        borderRadius: 9,
+        background: COLORS.mint,
+        color: '#07120E',
+        fontSize: 17,
+        fontWeight: 700,
+        opacity: Math.min(1, p * 1.8),
+        transform: `translateY(${(1 - p) * 14}px) scale(${0.9 + p * 0.1})`,
+      }}
+    >
+      {label}
+    </div>
+  );
+};
