@@ -32,6 +32,13 @@ jobs:
       - name: Install Remotion browser
         run: npx remotion browser ensure
 
+      - name: Build the audio bed (licensed music + synthesised sound design)
+        run: |
+          sudo apt-get install -y python3-numpy >/dev/null
+          curl -fsSL "https://prod-1.storage.jamendo.com/?trackid=1370911&format=mp32" -o music.mp3
+          python3 tools/audio.py audio/bed.wav music.mp3
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 audio/bed.wav
+
       - name: Render three cuts and mux the audio bed
         run: |
           START=$(date +%s)
@@ -39,7 +46,7 @@ jobs:
             id="${pair%%:*}"; out="${pair##*:}"
             npx remotion render index.ts "$id" "out/${out}-raw.mp4" \
               --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4
-            ffmpeg -v error -y -i "out/${out}-raw.mp4" -i audio/bed.flac \
+            ffmpeg -v error -y -i "out/${out}-raw.mp4" -i audio/bed.wav \
               -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k \
               -movflags +faststart -shortest "out/pacecraft-${out}.mp4"
             rm "out/${out}-raw.mp4"
